@@ -58,6 +58,7 @@ POOL_META = {
 
 FAMILY_COLORS = {
     "gemini-4-neon@gemini-weekly": "#2563eb",
+    "gemini-pro-orchestrator-neon@gemini-weekly": "#9333ea",
     "gemini-4-carbon@gemini-weekly": "#e11d48",
     "gemini-4-hydrogen@gemini-weekly": "#0891b2",
     "gemini-4-argon@gemini-argon-wtu-weekly": "#7c3aed",
@@ -109,7 +110,9 @@ def main() -> None:
     for r in measured_rows:
         cycle_id = int(r["cycle_id"])
         pool = r["weekly_bucket"]
-        implied_mo = float(r["implied_pool_usd_per_month"])
+        implied_mo = _float(r["implied_pool_usd_per_month"])
+        if implied_mo is None:
+            continue
         sub_price = POOL_META.get(pool, {}).get("subscription_price_usd", 0.0)
         multiplier = (implied_mo / sub_price) if sub_price > 0 else None
         era = "nov7" if cycle_id <= 4 else "current"
@@ -219,13 +222,92 @@ def main() -> None:
             }
         )
 
+    # Add Orchestrator (Neon) from the latest valid cycle if not matched in AA
+    orch_rows = [
+        r
+        for r in measured_rows
+        if r["model_id"] == "gemini-pro-orchestrator-neon"
+        and (_float(r["weekly_burn_pp"]) or 0.0) > 0
+        and (_int(r["attempted_valid"]) or 0) > 0
+    ]
+    neon_ref = next(
+        (
+            p
+            for p in projections
+            if p["family_key"] == "gemini-4-neon@gemini-weekly" and p["effort"] == "medium"
+        ),
+        None,
+    )
+    if orch_rows and neon_ref is not None:
+        r = orch_rows[-1]
+        orch_cycle_id = int(r["cycle_id"])
+        orch_burn_pp = float(r["weekly_burn_pp"])
+        orch_attempted = int(r["attempted_valid"])
+        orch_resolved = int(r["resolved_valid"])
+        neon_src = measured_by_cycle_config.get(
+            (neon_ref["source_cycle_id"], neon_ref["source_config_label"])
+        )
+        if neon_src and neon_src.get("weekly_burn_pp") and neon_src.get("attempted_valid"):
+            neon_burn_per_task = neon_src["weekly_burn_pp"] / neon_src["attempted_valid"]
+            orch_burn_per_task = orch_burn_pp / orch_attempted
+            burn_ratio = orch_burn_per_task / neon_burn_per_task
+            orch_tasks_mo = neon_ref["tasks_per_month_primary"] / burn_ratio
+            orch_api_cost = (
+                (int(r["uncached_input_tokens"]) / 1e6) * neon_ref["aa_price_1m_in"]
+                + (int(r["cache_read_tokens"]) / 1e6) * neon_ref["aa_price_1m_cache"]
+                + (int(r["output_tokens"]) / 1e6) * neon_ref["aa_price_1m_out"]
+            )
+            orch_implied_mo = (orch_api_cost / (orch_burn_pp / 100.0)) * 4.33
+            sub_price = POOL_META.get(r["weekly_bucket"], {}).get("subscription_price_usd", 0.0)
+            orch_mult = (orch_implied_mo / sub_price) if sub_price > 0 else None
+            fk = "gemini-pro-orchestrator-neon@gemini-weekly"
+            projections.append(
+                {
+                    "id": f"{fk}:medium",
+                    "family_key": fk,
+                    "family_label": "Orchestrator (Neon)",
+                    "effort": "medium",
+                    "effort_order": EFFORT_ORDER["medium"],
+                    "display_name": "Orchestrator (Neon)",
+                    "aa_slug": "gemini-pro-orchestrator-neon",
+                    "aa_name": "Orchestrator (Neon, Neon Med AA baseline)",
+                    "weekly_bucket": r["weekly_bucket"],
+                    "era": "current",
+                    "color": FAMILY_COLORS[fk],
+                    "measured": True,
+                    "source_cycle_id": orch_cycle_id,
+                    "source_config_label": r["config_label"],
+                    "source_date": r["cycle_started_at"][:10],
+                    "aa_intelligence": neon_ref["aa_intelligence"],
+                    "aa_ii_cost_per_task": round(neon_ref["aa_ii_cost_per_task"] * burn_ratio, 4),
+                    "tasks_per_month_primary": orch_tasks_mo,
+                    "tasks_mo_ci_low": None,
+                    "tasks_mo_ci_high": None,
+                    "measured_resolve_rate": orch_resolved / orch_attempted,
+                    "implied_pool_usd_per_month": orch_implied_mo,
+                    "implied_pool_ci_low": None,
+                    "implied_pool_ci_high": None,
+                    "api_multiplier": round(orch_mult, 2) if orch_mult is not None else None,
+                    "aa_price_1m_in": neon_ref["aa_price_1m_in"],
+                    "aa_price_1m_out": neon_ref["aa_price_1m_out"],
+                    "aa_price_1m_cache": neon_ref["aa_price_1m_cache"],
+                    "token_weighted_tasks_per_month": None,
+                    "weight_source": None,
+                    "burn_per_task_wk_pp": None,
+                    "harness_ratio": None,
+                    "uncached_in_tokens_per_task": None,
+                    "cache_read_tokens_per_task": None,
+                    "output_tokens_per_task": None,
+                }
+            )
+
     projections.sort(key=lambda x: (-x["aa_intelligence"], -x["tasks_per_month_primary"]))
 
     payload = {
         "meta": {
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "aa_snapshot": "2026-11-19T11:00:37+00:00",
-            "aa_token_snapshot": "2026-11-19T15:19:35+00:00",
+            "aa_token_snapshot": "2026-12-13T17:26:30+00:00",
             "aa_index_version": "Artificial Analysis Intelligence Index v5",
             "weeks_per_month": 4.33,
             "google_ai_pro_monthly_usd": 19.99,
