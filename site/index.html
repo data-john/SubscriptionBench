@@ -200,6 +200,33 @@
       </div>
     </section>
 
+    <!-- Chart 3: Month-over-Month Change (Nov 2026 vs Dec 2026) -->
+    <section id="mom-change" class="section-card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Quota Change: Last Month (Nov 2026) vs. Now (Dec 2026)</h2>
+          <p class="section-desc">
+            Direct comparison of models re-measured on the identical 6-task suite in November vs. December 2026, showing the ~2× expansion in Gemini weekly quota capacity.
+          </p>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="control-group">
+          <div class="segmented" id="mom-metric-toggle" role="group" aria-label="Month-over-month metric">
+            <button type="button" data-value="tasks" class="active">Tasks / Month</button>
+            <button type="button" data-value="api">Equivalent API Value ($/mo)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="mom-chart" class="plot-wrap-bar" aria-label="Month-over-Month Quota Change Chart"></div>
+
+      <div class="chart-footnote">
+        <span>Compares the latest November 2026 measurement against the latest December 2026 measurement for each re-tested model.</span>
+      </div>
+    </section>
+
     <!-- Section 3: Interactive Monthly Quota Planner -->
     <section id="planner" class="section-card">
       <div class="section-header">

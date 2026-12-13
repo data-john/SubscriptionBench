@@ -91,6 +91,7 @@
     if (state.data) {
       renderParetoChart();
       renderBarChart();
+      renderMomChart();
     }
   }
 
@@ -718,6 +719,99 @@
   }
 
   // Sortable Data Table (inside collapsed deep-dive drawer)
+  function renderMomChart() {
+    const el = document.getElementById("mom-chart");
+    if (!el || !state.data) return;
+
+    const c = getThemeColors();
+    const isApi = state.momMetric === "api";
+    const byConfig = new Map();
+
+    for (const r of state.data.measured_cycles) {
+      if (!r.date || r.implied_pool_usd_per_month == null) continue;
+      const month = r.date.slice(0, 7);
+      if (month !== "2026-11" && month !== "2026-12") continue;
+      if (!byConfig.has(r.config_label)) {
+        byConfig.set(r.config_label, { label: friendlyMeasuredName(r), nov: null, dec: null });
+      }
+      const entry = byConfig.get(r.config_label);
+      if (month === "2026-11" && (!entry.nov || r.cycle_id > entry.nov.cycle_id)) {
+        entry.nov = r;
+      } else if (month === "2026-12" && (!entry.dec || r.cycle_id > entry.dec.cycle_id)) {
+        entry.dec = r;
+      }
+    }
+
+    const pairs = [...byConfig.values()].filter((e) => e.nov && e.dec);
+    if (!pairs.length) {
+      el.innerHTML = `<p style="padding:20px;color:${c.muted}">No models have both November and December 2026 measurements yet.</p>`;
+      return;
+    }
+
+    const xLabels = pairs.map((p) => p.label);
+    const novVals = pairs.map((p) =>
+      isApi ? p.nov.implied_pool_usd_per_month : p.nov.tasks_per_month_attempted
+    );
+    const decVals = pairs.map((p) =>
+      isApi ? p.dec.implied_pool_usd_per_month : p.dec.tasks_per_month_attempted
+    );
+    const novText = novVals.map((v) => (isApi ? fmtUsd(v, 0) : fmtInt(v)));
+    const decText = pairs.map((p, i) => {
+      const pct = novVals[i] > 0 ? ((decVals[i] - novVals[i]) / novVals[i]) * 100 : 0;
+      const sign = pct >= 0 ? "+" : "";
+      const valStr = isApi ? fmtUsd(decVals[i], 0) : fmtInt(decVals[i]);
+      return `${valStr} (${sign}${pct.toFixed(0)}%)`;
+    });
+
+    const traces = [
+      {
+        type: "bar",
+        name: "Nov 2026",
+        x: xLabels,
+        y: novVals,
+        text: novText,
+        textposition: "outside",
+        marker: { color: "#94a3b8", line: { width: 0 } },
+        hovertemplate: pairs.map(
+          (p, i) =>
+            `<b>${p.label}</b><br>Nov 2026 (Cycle ${p.nov.cycle_id}, ${p.nov.date})<br>${isApi ? "API Value: " + fmtUsd(novVals[i], 0) + "/mo" : "Tasks/mo: " + fmtInt(novVals[i])}<extra></extra>`
+        ),
+      },
+      {
+        type: "bar",
+        name: "Dec 2026",
+        x: xLabels,
+        y: decVals,
+        text: decText,
+        textposition: "outside",
+        marker: { color: "#2563eb", line: { width: 0 } },
+        hovertemplate: pairs.map(
+          (p, i) =>
+            `<b>${p.label}</b><br>Dec 2026 (Cycle ${p.dec.cycle_id}, ${p.dec.date})<br>${isApi ? "API Value: " + fmtUsd(decVals[i], 0) + "/mo" : "Tasks/mo: " + fmtInt(decVals[i])}<extra></extra>`
+        ),
+      },
+    ];
+
+    const layout = {
+      barmode: "group",
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(0,0,0,0)",
+      font: { family: "Inter, system-ui, sans-serif", color: c.text, size: 12 },
+      margin: { l: 64, r: 24, t: 32, b: 56 },
+      yaxis: {
+        title: { text: isApi ? "Implied Monthly API Value ($/mo)" : "Projected AA Tasks / Month", standoff: 10 },
+        gridcolor: c.grid,
+        zerolinecolor: c.grid,
+        rangemode: "tozero",
+      },
+      xaxis: { tickfont: { size: 12 } },
+      legend: { orientation: "h", y: 1.12, x: 0 },
+      height: 360,
+    };
+
+    Plotly.react("mom-chart", traces, layout, { responsive: true, displayModeBar: false });
+  }
+
   function renderTable() {
     const thead = document.querySelector("#benchmark-table thead");
     const tbody = document.querySelector("#benchmark-table tbody");
@@ -914,6 +1008,10 @@
       state.barFilter = v;
       renderBarChart();
     });
+    wireSegmented("mom-metric-toggle", (v) => {
+      state.momMetric = v;
+      renderMomChart();
+    });
     wireSegmented("table-view-toggle", (v) => {
       state.tableView = v;
       state.tableSort =
@@ -973,6 +1071,7 @@
 
     renderParetoChart();
     renderBarChart();
+    renderMomChart();
     initPlanner();
     renderTable();
   }
