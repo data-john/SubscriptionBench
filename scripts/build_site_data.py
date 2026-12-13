@@ -222,6 +222,55 @@ def main() -> None:
             }
         )
 
+    # Impute Dec 2026 values for stale Nov 2026 Gemini-weekly points using the
+    # latest Dec 2026 measurements in the same family (or shared gemini-weekly pool).
+    dec_family_src: dict[str, dict] = {}
+    for p in projections:
+        if (
+            p["weekly_bucket"] == "gemini-weekly"
+            and p["measured"]
+            and (p["source_date"] or "") >= "2026-12-01"
+        ):
+            dec_family_src[p["family_key"]] = p
+
+    dec_pool_vals = [
+        p["implied_pool_usd_per_month"]
+        for p in dec_family_src.values()
+        if p["implied_pool_usd_per_month"]
+    ]
+    dec_pool_mean = (sum(dec_pool_vals) / len(dec_pool_vals)) if dec_pool_vals else None
+
+    for p in projections:
+        if p["weekly_bucket"] != "gemini-weekly" or p["era"] != "current":
+            continue
+        if (p["source_date"] or "") >= "2026-12-01":
+            continue
+        ref = dec_family_src.get(p["family_key"])
+        target_pool = ref["implied_pool_usd_per_month"] if ref else dec_pool_mean
+        if not target_pool or not p["aa_ii_cost_per_task"]:
+            continue
+        sub_price = POOL_META.get(p["weekly_bucket"], {}).get("subscription_price_usd", 0.0)
+        p["measured"] = False
+        p["source_cycle_id"] = ref["source_cycle_id"] if ref else p["source_cycle_id"]
+        p["source_config_label"] = ref["source_config_label"] if ref else p["source_config_label"]
+        p["source_date"] = ref["source_date"] if ref else "2026-12-13"
+        p["implied_pool_usd_per_month"] = target_pool
+        p["implied_pool_ci_low"] = ref["implied_pool_ci_low"] if ref else None
+        p["implied_pool_ci_high"] = ref["implied_pool_ci_high"] if ref else None
+        p["api_multiplier"] = round(target_pool / sub_price, 2) if sub_price > 0 else None
+        p["tasks_per_month_primary"] = target_pool / p["aa_ii_cost_per_task"]
+        p["tasks_mo_ci_low"] = (
+            (ref["implied_pool_ci_low"] / p["aa_ii_cost_per_task"])
+            if (ref and ref["implied_pool_ci_low"])
+            else None
+        )
+        p["tasks_mo_ci_high"] = (
+            (ref["implied_pool_ci_high"] / p["aa_ii_cost_per_task"])
+            if (ref and ref["implied_pool_ci_high"])
+            else None
+        )
+        p["measured_resolve_rate"] = None
+
     # Add Orchestrator (Neon) from the latest valid cycle if not matched in AA
     orch_rows = [
         r
