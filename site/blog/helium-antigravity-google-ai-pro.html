@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Helium in Antigravity: Fast High-Volume Capacity While Neon Leads the Frontier — SubscriptionBench</title>
+  <meta
+    name="description"
+    content="Empirical Google AI Pro quota benchmarks for Gemini Helium in Antigravity: 1,995 tasks/month on Low, 460 tasks/month on Medium, and 2x–3x faster speed, while Gemini 4 Neon remains the frontier leader."
+  />
+  <link rel="canonical" href="https://data-john.github.io/SubscriptionBench/blog/helium-antigravity-google-ai-pro.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:image" content="https://data-john.github.io/SubscriptionBench/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:title" content="Gemini Helium in Antigravity: 1,995 Tasks/Month on Low, While Neon Holds the Frontier" />
+  <meta
+    property="og:description"
+    content="Helium hits 460 tasks/mo on Medium and 1,995 tasks/mo on Low (2x–3x faster than Hydrogen/Neon), while Neon remains the top choice for demanding reasoning tiers."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script data-goatcounter="https://datajohn.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+  <!-- Structured Data for Search Engines & AI Assistants -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        "headline": "Gemini Helium in Antigravity: Fast High-Volume Capacity While Neon Holds the Frontier",
+        "description": "Empirical Google AI Pro ($19.99/mo) weekly quota benchmark comparing Gemini Helium, Gemini 4 Neon, and Gemini 4 Hydrogen in Google Antigravity.",
+        "datePublished": "2026-12-18",
+        "dateModified": "2026-12-18",
+        "author": {
+          "@type": "Person",
+          "name": "Data John",
+          "url": "https://ko-fi.com/datajohn"
+        },
+        "mainEntityOfPage": "https://data-john.github.io/SubscriptionBench/blog/helium-antigravity-google-ai-pro.html"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "When should I use Gemini Helium vs. Gemini 4 Neon in Google Antigravity?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use Gemini Helium for high-volume, lower-intelligence tasks where you previously used Neon Low or Hydrogen Low. On Google AI Pro, Helium delivers 460 tasks/month on Medium (40.0 AA intelligence) and 1,995 tasks/month on Low (25.0 intelligence, up from ~1,109 on Hydrogen Low), while running roughly 2x faster than Hydrogen and 3x faster than Neon. For more demanding tasks, stick with Gemini 4 Neon: Neon Medium (51.0 intelligence, ~220 tasks/month) beats Helium High (50.0 intelligence, ~184 tasks/month), and Neon High (57.0 intelligence, ~109 tasks/month) uses the same quota as Helium xHigh (~110 tasks/month) at +2 intelligence."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How fast is Gemini Helium compared to Hydrogen and Neon?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Across the same 6-task coding benchmark suite in Antigravity, Gemini Helium (Medium) had a median wall-clock time of 54.7 seconds (5/6 resolved), roughly 2x faster than Gemini 4 Hydrogen Medium (94.4s) and 3x faster than Gemini 4 Neon Medium (165.1s)."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../">
+        <span class="brand-mark">SB</span>
+        <span>SubscriptionBench</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../#pareto">Pareto Chart</a>
+        <a href="../#monthly-tasks">Tasks / Month</a>
+        <a href="../#planner">Quota Planner</a>
+        <a href="./" style="color: var(--text); font-weight: 600;">Blog</a>
+      </nav>
+      <div class="topbar-actions">
+        <a class="btn-subtle" href="https://ko-fi.com/datajohn" target="_blank" rel="noopener noreferrer">
+          <span class="kofi-dot" aria-hidden="true"></span>
+          <span>Ko-fi</span>
+        </a>
+        <a class="btn-subtle" href="https://github.com/data-john/SubscriptionBench" target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>
+        <button id="theme-toggle" class="btn-subtle" type="button" aria-label="Toggle color theme">
+          Dark
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="article-wrap">
+      <div class="breadcrumb">
+        <a href="../">Dashboard</a> / <a href="./">Blog</a> / Gemini Helium in Antigravity
+      </div>
+
+      <header class="article-header">
+        <div class="post-meta">
+          <span class="pill-tag">Antigravity Strategy</span>
+          <time datetime="2026-12-18">Dec 18, 2026</time>
+          <span>· By Data John</span>
+          <span>· 3 min read</span>
+        </div>
+        <h1>Gemini Helium in Antigravity: Fast, High-Volume Capacity While Neon Holds the Frontier</h1>
+      </header>
+
+      <!-- Quick Answer Box -->
+      <section class="tldr-box" aria-label="Quick answer summary">
+        <h2>Quick Answer (TL;DR)</h2>
+        <p style="margin: 0 0 10px; font-size: 14.5px;">
+          <strong>Use Gemini Helium for fast, high-volume tasks</strong> (Low &amp; Medium) and keep <strong>Gemini 4 Neon</strong> for demanding work (Medium, High &amp; xHigh). Helium runs ~2× faster than Hydrogen and ~3× faster than Neon.
+        </p>
+        <div class="tldr-stats">
+          <div class="tldr-stat">
+            <div class="tldr-stat-name">Helium Low</div>
+            <div class="tldr-stat-num tabular">1,995 <span class="kpi-unit">/mo</span></div>
+            <div class="tldr-stat-sub">25.0 intel (vs 1,109 Hydro Low)</div>
+          </div>
+          <div class="tldr-stat">
+            <div class="tldr-stat-name">Helium Medium</div>
+            <div class="tldr-stat-num tabular">460 <span class="kpi-unit">/mo</span></div>
+            <div class="tldr-stat-sub">40.0 intel · measured Cycle 20</div>
+          </div>
+          <div class="tldr-stat">
+            <div class="tldr-stat-name">Neon Medium</div>
+            <div class="tldr-stat-num tabular">220 <span class="kpi-unit">/mo</span></div>
+            <div class="tldr-stat-sub">51.0 intel (beats Helium High)</div>
+          </div>
+          <div class="tldr-stat">
+            <div class="tldr-stat-name">Neon High</div>
+            <div class="tldr-stat-num tabular">109 <span class="kpi-unit">/mo</span></div>
+            <div class="tldr-stat-sub">57.0 intel (+2 vs Helium xHigh)</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="article-body">
+        <p>
+          Another weekend, another Google Gemini announcement. This time it's the release of a new AI model in the Gemini 4 family: <strong>Helium</strong>. This is now available in Antigravity for coding tasks. It's not as groundbreaking as Neon last month, but it is another improvement to the efficiency and intelligence of the Google lineup in Antigravity.
+        </p>
+
+        <h2>How Best to Use Gemini Helium</h2>
+        <p>
+          How best to make use of this new model? Use it for the <strong>high-volume, lower-intelligence tasks</strong> for which you might have used <strong>Neon Low</strong> or <strong>Hydrogen Low</strong> before. Using the Artificial Analysis scores for intelligence, <strong>Helium on Medium</strong> can complete <strong>460 tasks/month</strong> on a Google AI Pro subscription and an impressive <strong>1,995 tasks/month on Low</strong>, up from <strong>~1,109 on Hydrogen Low</strong>. Helium is also the fastest Gemini model—roughly <strong>2× faster than Hydrogen</strong> and <strong>3× faster than Neon</strong>.
+        </p>
+
+        <!-- Embedded Live Interactive Chart -->
+        <figure class="article-chart-card">
+          <figcaption>
+            <div class="article-chart-title">Antigravity Models: Intelligence vs. Monthly Task Capacity (Dec 18, 2026)</div>
+            <p class="article-chart-sub">
+              Interactive chart loaded from SubscriptionBench's Dec 18, 2026 dataset (Google AI Pro). Solid circles are directly measured cycles; hollow rings are effort-scaled via AA cost-per-task ratios.
+            </p>
+          </figcaption>
+          <div id="helium-pareto-chart" style="width: 100%; min-height: 410px;"></div>
+        </figure>
+
+        <h2>Why Neon Remains the Frontier Model</h2>
+        <p>
+          For more demanding tasks though, <strong>Neon</strong> remains the frontier model. <strong>Neon Medium</strong> gets more tasks done at higher intelligence than <strong>Helium High</strong> (220 tasks/month at 51.0 intelligence vs. 184 tasks/month at 50.0), and <strong>Neon High</strong> uses essentially the same amount of quota as <strong>Helium xHigh</strong> (109 vs. 110 tasks/month), at <strong>+2 intelligence</strong> (57.0 vs. 55.0).
+        </p>
+
+        <div class="table-scroll" style="margin: 18px 0 24px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model &amp; Reasoning</th>
+                <th class="num-col">Intelligence (AA v5)</th>
+                <th class="num-col">Est. Tasks / Month</th>
+                <th>Best Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Gemini 4 Neon (xHigh)</strong></td>
+                <td class="num-col tabular"><strong>59.0</strong></td>
+                <td class="num-col tabular"><strong>64</strong></td>
+                <td><span class="badge badge-pareto">Frontier Peak</span> Hardest reasoning</td>
+              </tr>
+              <tr>
+                <td><strong>Gemini 4 Neon (High)</strong></td>
+                <td class="num-col tabular"><strong>57.0</strong></td>
+                <td class="num-col tabular"><strong>109</strong></td>
+                <td><span class="badge badge-pareto">Frontier</span> Same quota as Helium xHigh, +2 intel</td>
+              </tr>
+              <tr>
+                <td>Gemini Helium (xHigh)</td>
+                <td class="num-col tabular">55.0</td>
+                <td class="num-col tabular">110</td>
+                <td>Skip — Neon High gives +2 intel for the same quota</td>
+              </tr>
+              <tr>
+                <td><strong>Gemini 4 Neon (Medium)</strong></td>
+                <td class="num-col tabular"><strong>51.0</strong></td>
+                <td class="num-col tabular"><strong>220</strong></td>
+                <td><span class="badge badge-pareto">Daily Driver</span> Beats Helium High on intel &amp; tasks</td>
+              </tr>
+              <tr>
+                <td>Gemini Helium (High)</td>
+                <td class="num-col tabular">50.0</td>
+                <td class="num-col tabular">184</td>
+                <td>Beaten by Neon Medium (unless raw speed matters most)</td>
+              </tr>
+              <tr>
+                <td><strong>Gemini Helium (Medium)</strong> <em>(c20)</em></td>
+                <td class="num-col tabular"><strong>40.0</strong></td>
+                <td class="num-col tabular"><strong>460</strong></td>
+                <td>Fast mid-tier workhorse (~55s median, 3× faster than Neon)</td>
+              </tr>
+              <tr>
+                <td>Gemini 4 Neon (Low)</td>
+                <td class="num-col tabular">39.0</td>
+                <td class="num-col tabular">471</td>
+                <td>Comparable quota, -1 intel &amp; slower than Helium Med</td>
+              </tr>
+              <tr>
+                <td><strong>Gemini Helium (Low)</strong></td>
+                <td class="num-col tabular"><strong>25.0</strong></td>
+                <td class="num-col tabular"><strong>1,995</strong></td>
+                <td><span class="badge badge-pareto">Max Volume</span> +80% more tasks than Hydrogen Low</td>
+              </tr>
+              <tr>
+                <td>Gemini 4 Hydrogen (Low)</td>
+                <td class="num-col tabular">22.0</td>
+                <td class="num-col tabular">1,109</td>
+                <td>Superseded by Helium Low on both intel &amp; capacity</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Bottom Line</h2>
+        <p>
+          As always, the best model will depend on the particular task, so experiment and see what works best for your use cases. Whatever you decide, the Gemini lineup gives some competitive options to choose from.
+        </p>
+        <p>
+          For more info on how this is calculated, see the <a href="../#deep-dive">methodology on the dashboard</a> or follow the links to the <a href="https://github.com/data-john/SubscriptionBench" target="_blank" rel="noopener noreferrer">open source GitHub repository</a>.
+        </p>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Should I switch from Neon Low or Hydrogen Low to Gemini Helium?</h3>
+            <p>
+              Yes. <strong>Helium Low</strong> jumps to <strong>1,995 tasks/month</strong> (25.0 intelligence), replacing Hydrogen Low (~1,109 tasks/month, 22.0 intelligence), while <strong>Helium Medium</strong> delivers <strong>460 tasks/month</strong> (40.0 intelligence) with much faster turnaround than Neon Low.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3>Should I use Helium High or xHigh instead of Neon?</h3>
+            <p>
+              Usually no. <strong>Neon Medium</strong> (51.0 intelligence, ~220 tasks/month) outperforms <strong>Helium High</strong> (50.0 intelligence, ~184 tasks/month) on both intelligence and quota, and <strong>Neon High</strong> (57.0 intelligence, ~109 tasks/month) gives +2 intelligence over <strong>Helium xHigh</strong> (~110 tasks/month) for essentially the same quota.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3>How was Gemini Helium measured?</h3>
+            <p>
+              In Cycle 20 (Dec 18, 2026), we ran <code>gemini-helium-medium</code> across our 6-task SWE-bench core suite inside Docker using the live Antigravity CLI (5/6 resolved, 54.7s median wall time, 1.31pp weekly quota burn, ~$419/mo implied monthly pool value) and scaled Low/High/xHigh using Artificial Analysis v5 per-effort cost ratios.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <section class="support-strip" aria-label="Support future benchmarks">
+        <div class="support-copy">
+          <strong>Independent, subscription-funded benchmarks</strong>
+          <span>
+            SubscriptionBench is self-funded with real paid accounts. Optional Ko-fi tips help fund upcoming Claude Pro/Max and ChatGPT Plus/Pro (Codex) benchmarks.
+          </span>
+        </div>
+        <a class="btn-kofi" href="https://ko-fi.com/datajohn" target="_blank" rel="noopener noreferrer">
+          <span class="kofi-dot" aria-hidden="true"></span>
+          <span>Support on Ko-fi</span>
+        </a>
+      </section>
+
+      <footer class="footer">
+        <div><strong>SubscriptionBench</strong> · Published Dec 18, 2026</div>
+        <div class="footer-links">
+          <a href="../">Interactive Dashboard</a>
+          <a href="./">All Blog Posts</a>
+          <a href="https://github.com/data-john/SubscriptionBench" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+          <a href="https://ko-fi.com/datajohn" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+          <a href="../llms.txt">llms.txt</a>
+        </div>
+      </footer>
+    </article>
+  </main>
+
+  <script>
+    (function () {
+      const EFFORT_LABEL = { low: "Low", medium: "Medium", high: "High", xhigh: "xHigh", max: "Max" };
+      const FRIENDLY_POOL = {
+        "gemini-weekly": "Google AI Pro (Gemini)",
+        "3p-weekly": "Google AI Pro (Claude Bonus)",
+      };
+      let cachedData = null;
+
+      function getThemeColors() {
+        const dark = document.documentElement.getAttribute("data-theme") === "dark";
+        return {
+          text: dark ? "#e2e8f0" : "#0f172a",
+          muted: dark ? "#94a3b8" : "#64748b",
+          grid: dark ? "#1e293b" : "#e2e8f0",
+          surface: dark ? "#111827" : "#ffffff",
+          pareto: dark ? "#f8fafc" : "#0f172a",
+        };
+      }
+
+      function computePareto(pts) {
+        const valid = pts.filter((p) => p.tasks_per_month_primary > 0 && p.aa_intelligence != null);
+        const sorted = [...valid].sort((a, b) => {
+          const dx = b.tasks_per_month_primary - a.tasks_per_month_primary;
+          return Math.abs(dx) > 1e-9 ? dx : b.aa_intelligence - a.aa_intelligence;
+        });
+        const nd = [];
+        let maxY = -Infinity;
+        for (const p of sorted) {
+          if (p.aa_intelligence > maxY + 1e-9) {
+            nd.push(p);
+            maxY = p.aa_intelligence;
+          }
+        }
+        nd.sort((a, b) => a.tasks_per_month_primary - b.tasks_per_month_primary);
+        const hull = [];
+        for (const p of nd) {
+          const x = Math.log(p.tasks_per_month_primary);
+          const y = p.aa_intelligence;
+          while (hull.length >= 2) {
+            const a = hull[hull.length - 2];
+            const b = hull[hull.length - 1];
+            const x1 = Math.log(a.tasks_per_month_primary);
+            const y1 = a.aa_intelligence;
+            const x2 = Math.log(b.tasks_per_month_primary);
+            const y2 = b.aa_intelligence;
+            if ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= -1e-9) {
+              hull.pop();
+            } else {
+              break;
+            }
+          }
+          hull.push(p);
+        }
+        return hull;
+      }
+
+      function renderChart() {
+        if (!cachedData || typeof Plotly === "undefined") return;
+        const colors = getThemeColors();
+        const pts = cachedData.projections.filter(
+          (p) => p.weekly_bucket !== "codex-30d" && p.era !== "nov7"
+        );
+        const families = new Map();
+        for (const p of pts) {
+          if (!families.has(p.family_key)) families.set(p.family_key, []);
+          families.get(p.family_key).push(p);
+        }
+
+        const traces = [];
+        for (const [fk, rows] of families.entries()) {
+          const sorted = [...rows].sort((a, b) => a.effort_order - b.effort_order);
+          const color = sorted[0].color;
+          const label = sorted[0].family_label;
+          if (sorted.length > 1) {
+            traces.push({
+              type: "scatter",
+              mode: "lines",
+              legendgroup: fk,
+              showlegend: false,
+              x: sorted.map((r) => r.tasks_per_month_primary),
+              y: sorted.map((r) => r.aa_intelligence),
+              line: { color, width: fk.includes("helium") || fk.includes("neon") ? 2.4 : 1.7 },
+              opacity: fk.includes("helium") || fk.includes("neon") ? 0.9 : 0.65,
+              hoverinfo: "skip",
+            });
+          }
+          const hoverFn = (r) =>
+            `<b>${r.family_label} (${EFFORT_LABEL[r.effort] || r.effort})</b><br>` +
+            `${FRIENDLY_POOL[r.weekly_bucket] || r.weekly_bucket}<br>` +
+            `Intelligence: <b>${r.aa_intelligence.toFixed(1)}</b> · Capacity: <b>~${Math.round(r.tasks_per_month_primary).toLocaleString("en-US")} tasks/mo</b>`;
+          const measured = sorted.filter((r) => r.measured);
+          const scaled = sorted.filter((r) => !r.measured);
+          if (measured.length) {
+            traces.push({
+              type: "scatter",
+              mode: "markers",
+              name: label,
+              legendgroup: fk,
+              x: measured.map((r) => r.tasks_per_month_primary),
+              y: measured.map((r) => r.aa_intelligence),
+              text: measured.map(hoverFn),
+              hovertemplate: "%{text}<extra></extra>",
+              marker: { size: 11, color, line: { color: colors.surface, width: 1.5 } },
+            });
+          }
+          if (scaled.length) {
+            traces.push({
+              type: "scatter",
+              mode: "markers",
+              name: label,
+              legendgroup: fk,
+              showlegend: measured.length === 0,
+              x: scaled.map((r) => r.tasks_per_month_primary),
+              y: scaled.map((r) => r.aa_intelligence),
+              text: scaled.map(hoverFn),
+              hovertemplate: "%{text}<extra></extra>",
+              marker: { size: 9.5, color: colors.surface, line: { color, width: 2.2 } },
+            });
+          }
+        }
+
+        const frontier = computePareto(pts);
+        traces.push({
+          type: "scatter",
+          mode: "lines",
+          name: "Pareto Frontier",
+          x: frontier.map((p) => p.tasks_per_month_primary),
+          y: frontier.map((p) => p.aa_intelligence),
+          line: { color: colors.pareto, width: 2.4 },
+          hoverinfo: "skip",
+        });
+
+        const annotations = frontier.map((p) => {
+          const isHeliumLow = p.id === "gemini-helium@gemini-weekly:low";
+          return {
+            x: Math.log10(p.tasks_per_month_primary),
+            y: p.aa_intelligence,
+            text: `${p.family_label.replace("Gemini 4 ", "").replace("Gemini ", "")} ${EFFORT_LABEL[p.effort] || p.effort}`,
+            showarrow: false,
+            xanchor: isHeliumLow ? "right" : "left",
+            yanchor: "bottom",
+            xshift: isHeliumLow ? -6 : 7,
+            yshift: isHeliumLow ? 8 : 4,
+            font: { size: 11, color: colors.text, family: "Inter, sans-serif" },
+            bgcolor: colors.surface,
+            opacity: 0.9,
+          };
+        });
+
+        const heliumMed = pts.find((p) => p.id === "gemini-helium@gemini-weekly:medium");
+        if (heliumMed) {
+          annotations.push({
+            x: Math.log10(heliumMed.tasks_per_month_primary),
+            y: heliumMed.aa_intelligence,
+            text: "Helium Medium (460/mo)",
+            showarrow: false,
+            xanchor: "left",
+            yanchor: "bottom",
+            xshift: 9,
+            yshift: 6,
+            font: { size: 11, color: "#0d9488", family: "Inter, sans-serif" },
+            bgcolor: colors.surface,
+            opacity: 0.92,
+          });
+        }
+
+        Plotly.react(
+          "helium-pareto-chart",
+          traces,
+          {
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            font: { color: colors.text, family: "Inter, sans-serif", size: 12 },
+            margin: { t: 16, r: 24, b: 54, l: 54 },
+            hovermode: "closest",
+            hoverlabel: { bgcolor: colors.surface, bordercolor: colors.grid, font: { color: colors.text } },
+            xaxis: {
+              title: { text: "Estimated Tasks per Month (Log Scale)", standoff: 10 },
+              type: "log",
+              gridcolor: colors.grid,
+              tickfont: { color: colors.muted },
+            },
+            yaxis: {
+              title: { text: "Intelligence Score (AA v5)", standoff: 8 },
+              gridcolor: colors.grid,
+              tickfont: { color: colors.muted },
+              range: [19, 63],
+            },
+            legend: { orientation: "h", y: -0.24, x: 0, font: { size: 11.5 } },
+            annotations,
+          },
+          { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"] }
+        );
+      }
+
+      const saved = localStorage.getItem("subbench-theme") || "light";
+      const btn = document.getElementById("theme-toggle");
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem("subbench-theme", t);
+        if (btn) btn.textContent = t === "dark" ? "Light" : "Dark";
+        renderChart();
+      }
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener("click", () =>
+          applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark")
+        );
+      }
+
+      window.addEventListener("DOMContentLoaded", async () => {
+        const resp = await fetch("../data/benchmark_data.json");
+        cachedData = await resp.json();
+        renderChart();
+      });
+    })();
+  </script>
+</body>
+</html>

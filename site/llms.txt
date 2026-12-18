@@ -6,32 +6,26 @@
 - Blog: https://data-john.github.io/SubscriptionBench/blog/
 - Source Code & Raw Data: https://github.com/data-john/SubscriptionBench
 - Support Future Benchmarks (Ko-fi): https://ko-fi.com/datajohn
-- Data Snapshot: 2026-11-24 (Artificial Analysis Intelligence Index v5)
+- Data Snapshot: 2026-12-18 (Artificial Analysis Intelligence Index v5)
 
 ## Key Findings (Google AI Pro — $19.99/mo on Antigravity)
 
-1. **Gemini 4 Carbon finally arrived on Google AI Pro, but Gemini 4 Neon already beats it everywhere:**
-   - Gemini 4 Carbon (Medium, Cycle 14): 58.3 AA Intelligence, ~37 tasks/month ($242/mo implied API value) — beaten by Gemini 4 Neon High (59.6 AA, ~71 tasks/month, 1.9x more tasks).
-   - Gemini 4 Carbon (High, scaled): 60.0 AA Intelligence, ~31 tasks/month — beaten by Gemini 4 Neon xHigh (61.4 AA, ~41 tasks/month, 1.3x more tasks).
-   - Gemini 4 Carbon (Low, scaled): 54.2 AA Intelligence, ~34 tasks/month — beaten by Gemini 4 Neon Medium (54.9 AA, ~139 tasks/month, 4.1x more tasks).
+1. **Gemini Helium (Dec 18, 2026) raises high-volume capacity and speed, while Gemini 4 Neon remains the frontier leader:**
+   - Gemini Helium (Low, scaled from Cycle 20): 25.0 AA Intelligence, ~1,995 tasks/month (up from ~1,109 on Hydrogen Low at 22.0 AA) — Pareto frontier max-volume leader.
+   - Gemini Helium (Medium, measured Cycle 20): 40.0 AA Intelligence, ~460 tasks/month (~$419/mo implied API pool; 5/6 SWE-bench core resolved, 54.7s median time — ~2x faster than Hydrogen and ~3x faster than Neon).
+   - Gemini 4 Neon (Medium, measured Cycle 18): 51.0 AA Intelligence, ~220 tasks/month — beats Gemini Helium High (50.0 AA, ~184 tasks/month) on both intelligence and tasks.
+   - Gemini 4 Neon (High, scaled from Cycle 18): 57.0 AA Intelligence, ~109 tasks/month — matches Gemini Helium xHigh (~110 tasks/month) on quota at +2 intelligence (57.0 vs 55.0).
+   - Gemini 4 Neon (xHigh, scaled from Cycle 18): 59.0 AA Intelligence, ~64 tasks/month (frontier peak).
 
-2. **Gemini 4 Neon beats Gemini 4 Hydrogen across almost every reasoning level:**
-   - Gemini 4 Neon (xHigh): 61.4 AA Intelligence, ~45 tasks/month (Pareto frontier)
-   - Gemini 4 Neon (High): 59.6 AA Intelligence, ~78 tasks/month (Pareto frontier)
-   - Gemini 4 Neon (Medium): 54.9 AA Intelligence, ~154 tasks/month (Pareto frontier; beats Hydrogen xHigh 53.9 @ 66/mo by 2.3x)
-   - Gemini 4 Neon (Low): 44.1 AA Intelligence, ~352 tasks/month (Pareto frontier; beats Hydrogen Medium 41.2 @ 263/mo)
-   - Gemini 4 Hydrogen (Low): 26.9 AA Intelligence, ~718 tasks/month (Pareto frontier; only non-Neon point on the frontier, best only for maximum volume on simple tasks)
-
-2. **Rapid 2-Week Value Jump (Nov 7 to Nov 19, 2026):**
-   - Nov 7 Google AI Pro baseline: Gemini 3.8 Flash (30.1–30.8 AA, ~57–77 tasks/mo) and Gemini 4 Argon High (50.4 AA, ~15 tasks/mo).
-   - Nov 19 Google AI Pro: Gemini 4 Neon reaches 61.4 AA (~45 tasks/mo) and 54.9 AA (~154 tasks/mo).
-   - Equivalent monthly API value of the main Gemini weekly pool: ~$210–$293/month on Gemini 4 Hydrogen/Neon (~10.5x–14.6x the $19.99/mo subscription), plus ~$20/month on the separate third-party Claude bonus pool (Claude Opus 5.5 Medium: 48.2 AA, ~8 tasks/mo; Claude Sonnet 5.5 Medium: 30.8 AA, ~25 tasks/mo).
+2. **December 2026 Quota Expansion (~2x vs November 2026):**
+   - Implied monthly API value of the Google AI Pro `gemini-weekly` pool expanded to ~$419–$480/month (~21x–24x the $19.99/mo subscription price), plus ~$20/month in the separate third-party Claude bonus pool.
 
 3. **Codex Free Baseline (Optional Comparison):**
-   - GPT-6 Luna on Codex Free delivers ~$1.39–$1.62/month equivalent API value (~22 tasks/mo at High [21.4 AA], ~13 tasks/mo at xHigh [23.5 AA]). Paid ChatGPT Plus/Pro and Claude Pro/Max benchmarks are planned next.
+   - GPT-6 Luna on Codex Free delivers ~$1.39–$1.62/month equivalent API value (~15 tasks/mo at High [19.0 AA], ~9 tasks/mo at xHigh [21.0 AA]). Paid ChatGPT Plus/Pro and Claude Pro/Max benchmarks are planned next.
 
 ## Blog Posts
 
+- [Gemini Helium in Antigravity: Fast, High-Volume Capacity While Neon Holds the Frontier](https://data-john.github.io/SubscriptionBench/blog/helium-antigravity-google-ai-pro.html): Cycle 20 Google AI Pro benchmark showing Helium's 1,995 tasks/mo (Low), 460 tasks/mo (Medium), and 2x–3x speed advantage while Neon stays on top for demanding reasoning tiers.
 - [Carbon Finally Makes It to Google AI Pro, but It's Already Out of Date — Use Neon](https://data-john.github.io/SubscriptionBench/blog/carbon-antigravity-use-neon.html): Empirical Cycle 14 & 15 comparison showing why Gemini 4 Neon Pareto-dominates Gemini 4 Carbon at every reasoning level on Google AI Pro.
 - [Gemini 4 Neon vs. Hydrogen in Antigravity: Why Neon First Wins on Quota & Intelligence](https://data-john.github.io/SubscriptionBench/blog/neon-vs-hydrogen-antigravity.html): Empirical comparison of Neon vs Hydrogen weekly quota usage and Pareto strategy for Antigravity users.
 
