@@ -119,6 +119,18 @@ DEFAULT_CALIBRATION_TARGETS: list[CalibrationTarget] = [
         cache_turns=8,
     ),
     CalibrationTarget(
+        label="helium-medium",
+        agent="antigravity",
+        model_id="gemini-helium-medium",
+        effort=None,
+        primary_bucket="gemini-5h",
+        weekly_bucket="gemini-weekly",
+        input_words=13_000,
+        output_lines=260,
+        cache_words=11_000,
+        cache_turns=8,
+    ),
+    CalibrationTarget(
         label="neon-medium",
         agent="antigravity",
         model_id="gemini-4-neon-medium",

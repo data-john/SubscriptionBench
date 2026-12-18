@@ -60,6 +60,7 @@ FAMILY_COLORS = {
     "gemini-4-neon@gemini-weekly": "#2563eb",
     "gemini-pro-orchestrator-neon@gemini-weekly": "#9333ea",
     "gemini-4-carbon@gemini-weekly": "#e11d48",
+    "gemini-helium@gemini-weekly": "#0d9488",
     "gemini-4-hydrogen@gemini-weekly": "#0891b2",
     "gemini-4-argon@gemini-argon-wtu-weekly": "#7c3aed",
     "gemini-3.8-flash@gemini-weekly": "#64748b",
