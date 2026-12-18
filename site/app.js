@@ -36,7 +36,7 @@
     data: null,
     theme: localStorage.getItem("subbench-theme") || "light",
     metric: "primary", // "primary" | "token"
-    era: "compare", // "compare" | "current" | "nov7"
+    era: "current", // "current" | "compare" | "nov7"
     scope: "pro", // "pro" (All Antigravity) | "gemini" (Gemini Pool Only)
     includeCodexFree: false, // opt-in for GPT-6 Luna (Codex Free)
     xScale: "log", // "log" | "linear"
@@ -203,8 +203,9 @@
       if (isCodex) {
         return state.includeCodexFree && state.era !== "nov7";
       }
-      // Nov 7 baseline only had Flash and Argon; Today includes all available Antigravity models
+      // Nov 7 baseline only had Flash and Argon; Today shows current Antigravity models only
       if (state.era === "nov7" && p.era !== "nov7") return false;
+      if (state.era === "current" && p.era === "nov7") return false;
       if (
         state.scope === "gemini" &&
         p.weekly_bucket !== "gemini-weekly" &&
