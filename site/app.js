@@ -118,24 +118,44 @@
 
   function computePareto(points, metric = state.metric) {
     const valid = points.filter(
-      (p) => tasksValue(p, metric) != null && p.aa_intelligence != null
+      (p) => tasksValue(p, metric) != null && tasksValue(p, metric) > 0 && p.aa_intelligence != null
     );
     const sorted = [...valid].sort((a, b) => {
       const dx = tasksValue(b, metric) - tasksValue(a, metric);
       if (Math.abs(dx) > 1e-9) return dx;
       return b.aa_intelligence - a.aa_intelligence;
     });
-    const frontier = [];
+    const nonDominated = [];
     let maxY = -Infinity;
     for (const p of sorted) {
       if (p.aa_intelligence > maxY + 1e-9) {
-        frontier.push(p);
+        nonDominated.push(p);
         maxY = p.aa_intelligence;
       }
     }
-    return frontier.sort(
-      (a, b) => tasksValue(a, metric) - tasksValue(b, metric)
-    );
+    // Sort ascending by tasks/mo and take the upper-right convex hull in log-X space
+    // so the frontier forms a clean concave envelope without inward kinks (e.g. Helium XHigh).
+    nonDominated.sort((a, b) => tasksValue(a, metric) - tasksValue(b, metric));
+    const hull = [];
+    for (const p of nonDominated) {
+      const x = Math.log(tasksValue(p, metric));
+      const y = p.aa_intelligence;
+      while (hull.length >= 2) {
+        const a = hull[hull.length - 2];
+        const b = hull[hull.length - 1];
+        const x1 = Math.log(tasksValue(a, metric));
+        const y1 = a.aa_intelligence;
+        const x2 = Math.log(tasksValue(b, metric));
+        const y2 = b.aa_intelligence;
+        if ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= -1e-9) {
+          hull.pop();
+        } else {
+          break;
+        }
+      }
+      hull.push(p);
+    }
+    return hull;
   }
 
   function fmtNum(v, decimals = 1) {
