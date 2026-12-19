@@ -133,21 +133,22 @@
         maxY = p.aa_intelligence;
       }
     }
-    // Sort ascending by tasks/mo and take the upper-right convex hull in log-X space
-    // so the frontier forms a clean concave envelope without inward kinks (e.g. Helium XHigh).
+    // Sort ascending by tasks/mo and take the upper-right convex hull in quota-cost
+    // space (-1 / tasks_per_month, intelligence). A point below this hull is strictly
+    // dominated by splitting your monthly quota between two neighboring models.
     nonDominated.sort((a, b) => tasksValue(a, metric) - tasksValue(b, metric));
     const hull = [];
     for (const p of nonDominated) {
-      const x = Math.log(tasksValue(p, metric));
+      const x = -1 / tasksValue(p, metric);
       const y = p.aa_intelligence;
       while (hull.length >= 2) {
         const a = hull[hull.length - 2];
         const b = hull[hull.length - 1];
-        const x1 = Math.log(tasksValue(a, metric));
+        const x1 = -1 / tasksValue(a, metric);
         const y1 = a.aa_intelligence;
-        const x2 = Math.log(tasksValue(b, metric));
+        const x2 = -1 / tasksValue(b, metric);
         const y2 = b.aa_intelligence;
-        if ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= -1e-9) {
+        if ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= -1e-12) {
           hull.pop();
         } else {
           break;
