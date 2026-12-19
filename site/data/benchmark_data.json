@@ -1,8 +1,8 @@
 {
   "meta": {
-    "generated_at": "2026-12-18T19:57:55.552046+00:00",
-    "aa_snapshot": "2026-11-19T11:00:37+00:00",
-    "aa_token_snapshot": "2026-12-13T17:26:30+00:00",
+    "generated_at": "2026-12-19T07:21:57.822132+00:00",
+    "aa_snapshot": "2026-12-18T19:57:54.695342+00:00",
+    "aa_token_snapshot": "2026-12-18T19:57:55.255252+00:00",
     "aa_index_version": "Artificial Analysis Intelligence Index v5",
     "weeks_per_month": 4.33,
     "google_ai_pro_monthly_usd": 19.99,
@@ -16,7 +16,7 @@
       "subscription": "Google AI Pro ($19.99/mo)",
       "subscription_price_usd": 19.99,
       "provider": "Google Antigravity",
-      "description": "Shared weekly quota pool for Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Hydrogen, and legacy Gemini 3.8 Flash."
+      "description": "Shared weekly quota pool for Gemini Helium, Gemini 4 Neon, Orchestrator (Neon), Gemini 4 Carbon, Gemini 4 Hydrogen, and legacy Gemini 3.8 Flash."
     },
     "gemini-argon-wtu-weekly": {
       "label": "Gemini Argon Weekly (Legacy)",

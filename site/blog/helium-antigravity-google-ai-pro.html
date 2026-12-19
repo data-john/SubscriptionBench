@@ -333,16 +333,16 @@
         nd.sort((a, b) => a.tasks_per_month_primary - b.tasks_per_month_primary);
         const hull = [];
         for (const p of nd) {
-          const x = Math.log(p.tasks_per_month_primary);
+          const x = -1 / p.tasks_per_month_primary;
           const y = p.aa_intelligence;
           while (hull.length >= 2) {
             const a = hull[hull.length - 2];
             const b = hull[hull.length - 1];
-            const x1 = Math.log(a.tasks_per_month_primary);
+            const x1 = -1 / a.tasks_per_month_primary;
             const y1 = a.aa_intelligence;
-            const x2 = Math.log(b.tasks_per_month_primary);
+            const x2 = -1 / b.tasks_per_month_primary;
             const y2 = b.aa_intelligence;
-            if ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= -1e-9) {
+            if ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= -1e-12) {
               hull.pop();
             } else {
               break;
@@ -431,37 +431,23 @@
 
         const annotations = frontier.map((p) => {
           const isHeliumLow = p.id === "gemini-helium@gemini-weekly:low";
+          const isHeliumMed = p.id === "gemini-helium@gemini-weekly:medium";
           return {
             x: Math.log10(p.tasks_per_month_primary),
             y: p.aa_intelligence,
-            text: `${p.family_label.replace("Gemini 4 ", "").replace("Gemini ", "")} ${EFFORT_LABEL[p.effort] || p.effort}`,
+            text: isHeliumMed
+              ? "Helium Medium (460/mo)"
+              : `${p.family_label.replace("Gemini 4 ", "").replace("Gemini ", "")} ${EFFORT_LABEL[p.effort] || p.effort}`,
             showarrow: false,
             xanchor: isHeliumLow ? "right" : "left",
             yanchor: "bottom",
             xshift: isHeliumLow ? -6 : 7,
             yshift: isHeliumLow ? 8 : 4,
-            font: { size: 11, color: colors.text, family: "Inter, sans-serif" },
-            bgcolor: colors.surface,
-            opacity: 0.9,
-          };
-        });
-
-        const heliumMed = pts.find((p) => p.id === "gemini-helium@gemini-weekly:medium");
-        if (heliumMed) {
-          annotations.push({
-            x: Math.log10(heliumMed.tasks_per_month_primary),
-            y: heliumMed.aa_intelligence,
-            text: "Helium Medium (460/mo)",
-            showarrow: false,
-            xanchor: "left",
-            yanchor: "bottom",
-            xshift: 9,
-            yshift: 6,
-            font: { size: 11, color: "#0d9488", family: "Inter, sans-serif" },
+            font: { size: 11, color: isHeliumMed ? "#0d9488" : colors.text, family: "Inter, sans-serif" },
             bgcolor: colors.surface,
             opacity: 0.92,
-          });
-        }
+          };
+        });
 
         Plotly.react(
           "helium-pareto-chart",

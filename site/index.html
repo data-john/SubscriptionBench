@@ -73,23 +73,23 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Best Overall Strategy</div>
-          <div class="kpi-value">Neon First</div>
+          <div class="kpi-value">Helium + Neon</div>
           <div class="kpi-sub">
-            <strong>Neon</strong> Pareto-dominates both <strong>Carbon</strong> and Hydrogen—e.g. Neon High (59.6, ~71 tasks/mo) beats Carbon Medium (58.3, ~37/mo) by 1.9×.
+            Use <strong>Gemini Helium</strong> for fast, high-volume tasks (<strong>1,995/mo</strong> Low, <strong>460/mo</strong> Med, 2×–3× faster) and <strong>Gemini 4 Neon</strong> for frontier reasoning (<strong>220/mo</strong> Med, <strong>109/mo</strong> High).
           </div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Equivalent Monthly API Value</div>
-          <div class="kpi-value tabular">$210–$293 <span class="kpi-unit">/mo</span></div>
+          <div class="kpi-value tabular">$419–$480 <span class="kpi-unit">/mo</span></div>
           <div class="kpi-sub">
-            Roughly <strong>10–15×</strong> the $19.99/mo Pro price on Gemini 4 models (Neon, Carbon, Hydrogen), plus ~$20/mo in bonus Claude quota.
+            Roughly <strong>21–24×</strong> the $19.99/mo Pro price across Gemini models (Helium, Hydrogen, Neon), plus ~$20/mo in separate Claude bonus quota.
           </div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Value Jump (Nov 7 → 24)</div>
-          <div class="kpi-value tabular">+11 <span class="kpi-unit">pts · 2.7× tasks</span></div>
+          <div class="kpi-label">Dec Quota Expansion (vs. Nov)</div>
+          <div class="kpi-value tabular">~2× <span class="kpi-unit">capacity</span></div>
           <div class="kpi-sub">
-            Peak intelligence jumped from 50.4 (Argon, ~15 tasks/mo) to <strong>61.4</strong> (Neon xHigh, ~41 tasks/mo) on the same subscription.
+            Gemini weekly quota nearly doubled in Dec (Neon Med <strong>121 → 220/mo</strong>, Hydrogen Med <strong>233 → 505/mo</strong>), while Helium Low reaches <strong>1,995 tasks/mo</strong>.
           </div>
         </div>
       </div>
@@ -126,8 +126,7 @@
         <div class="legend-inline">
           <span class="legend-item"><span class="dot-solid"></span> Directly measured</span>
           <span class="legend-item"><span class="dot-hollow"></span> Effort-scaled estimate</span>
-          <span class="legend-item"><span class="line-pareto"></span> Best-value frontier (Today)</span>
-          <span class="legend-item"><span class="line-pareto-dashed"></span> Nov 7 frontier</span>
+          <span class="legend-item"><span class="line-pareto"></span> Best-value frontier</span>
         </div>
         <span>Hover any point for details · Drag to zoom, double-click to reset</span>
       </div>
@@ -233,10 +232,10 @@
       </div>
 
       <div class="preset-row" id="planner-presets">
-        <button type="button" class="preset-btn active" data-preset="neon-balanced">Neon-First Balanced</button>
+        <button type="button" class="preset-btn active" data-preset="helium-neon">Helium + Neon Balanced</button>
         <button type="button" class="preset-btn" data-preset="neon-frontier">Max Intelligence</button>
-        <button type="button" class="preset-btn" data-preset="high-volume">High Volume</button>
-        <button type="button" class="preset-btn" data-preset="hydrogen-only">Hydrogen Only</button>
+        <button type="button" class="preset-btn" data-preset="high-volume">High Volume (Helium)</button>
+        <button type="button" class="preset-btn" data-preset="neon-only">Neon Only</button>
       </div>
 
       <div class="planner-grid">
@@ -253,23 +252,15 @@
 
           <div class="slider-row">
             <div class="slider-head">
-              <span><strong>Gemini 4 Neon (Medium)</strong> · 54.9 intel</span>
-              <span class="mono tabular" id="val-neon-med">50%</span>
+              <span><strong>Gemini 4 Neon (xHigh)</strong> · <span id="intel-neon-xhigh">59.0 intel</span></span>
+              <span class="mono tabular" id="val-neon-xhigh">0%</span>
             </div>
-            <input type="range" id="sl-neon-med" min="0" max="100" step="5" value="50" />
+            <input type="range" id="sl-neon-xhigh" min="0" max="100" step="5" value="0" />
           </div>
 
           <div class="slider-row">
             <div class="slider-head">
-              <span><strong>Gemini 4 Neon (Low)</strong> · 44.1 intel</span>
-              <span class="mono tabular" id="val-neon-low">30%</span>
-            </div>
-            <input type="range" id="sl-neon-low" min="0" max="100" step="5" value="30" />
-          </div>
-
-          <div class="slider-row">
-            <div class="slider-head">
-              <span><strong>Gemini 4 Neon (High)</strong> · 59.6 intel</span>
+              <span><strong>Gemini 4 Neon (High)</strong> · <span id="intel-neon-high">57.0 intel</span></span>
               <span class="mono tabular" id="val-neon-high">20%</span>
             </div>
             <input type="range" id="sl-neon-high" min="0" max="100" step="5" value="20" />
@@ -277,18 +268,26 @@
 
           <div class="slider-row">
             <div class="slider-head">
-              <span><strong>Gemini 4 Hydrogen (Medium)</strong> · 41.2 intel</span>
-              <span class="mono tabular" id="val-hydro-med">0%</span>
+              <span><strong>Gemini 4 Neon (Medium)</strong> · <span id="intel-neon-med">51.0 intel</span></span>
+              <span class="mono tabular" id="val-neon-med">45%</span>
             </div>
-            <input type="range" id="sl-hydro-med" min="0" max="100" step="5" value="0" />
+            <input type="range" id="sl-neon-med" min="0" max="100" step="5" value="45" />
           </div>
 
           <div class="slider-row">
             <div class="slider-head">
-              <span><strong>Gemini 4 Hydrogen (Low)</strong> · 26.9 intel</span>
-              <span class="mono tabular" id="val-hydro-low">0%</span>
+              <span><strong>Gemini Helium (Medium)</strong> · <span id="intel-helium-med">40.0 intel</span></span>
+              <span class="mono tabular" id="val-helium-med">25%</span>
             </div>
-            <input type="range" id="sl-hydro-low" min="0" max="100" step="5" value="0" />
+            <input type="range" id="sl-helium-med" min="0" max="100" step="5" value="25" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <span><strong>Gemini Helium (Low)</strong> · <span id="intel-helium-low">25.0 intel</span></span>
+              <span class="mono tabular" id="val-helium-low">10%</span>
+            </div>
+            <input type="range" id="sl-helium-low" min="0" max="100" step="5" value="10" />
           </div>
 
           <hr class="planner-divider" />
@@ -344,7 +343,7 @@
         <summary>
           <div>
             <div class="drawer-title">Full Benchmark Data Table</div>
-            <div class="drawer-sub">Inspect all 28 model/effort projections, 11 empirical runs, confidence intervals, and download CSV</div>
+            <div class="drawer-sub" id="table-drawer-sub">Inspect all 32 model/effort projections, 17 empirical runs, confidence intervals, and download CSV</div>
           </div>
           <span class="drawer-chevron"></span>
         </summary>
@@ -352,8 +351,8 @@
           <div class="table-controls">
             <div class="control-group">
               <div class="segmented" id="table-view-toggle" role="group" aria-label="Table view">
-                <button type="button" data-value="projections" class="active">All Models &amp; Efforts (28)</button>
-                <button type="button" data-value="measured">Directly Measured Runs (11)</button>
+                <button type="button" data-value="projections" class="active">All Models &amp; Efforts (32)</button>
+                <button type="button" data-value="measured">Directly Measured Runs (17)</button>
               </div>
               <input
                 type="search"
@@ -424,7 +423,7 @@
 
     <footer class="footer">
       <div>
-        <strong>SubscriptionBench</strong> · Independent AI subscription benchmarks · Data snapshot <span id="footer-date">2026-11-19</span>
+        <strong>SubscriptionBench</strong> · Independent AI subscription benchmarks · Data snapshot <span id="footer-date">2026-12-18</span>
       </div>
       <div class="footer-links">
         <a href="./blog/">Blog</a>

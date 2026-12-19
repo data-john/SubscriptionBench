@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,7 +28,10 @@ POOL_META = {
         "subscription": "Google AI Pro ($19.99/mo)",
         "subscription_price_usd": 19.99,
         "provider": "Google Antigravity",
-        "description": "Shared weekly quota pool for Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Hydrogen, and legacy Gemini 3.8 Flash.",
+        "description": (
+            "Shared weekly quota pool for Gemini Helium, Gemini 4 Neon, Orchestrator (Neon), "
+            "Gemini 4 Carbon, Gemini 4 Hydrogen, and legacy Gemini 3.8 Flash."
+        ),
     },
     "gemini-argon-wtu-weekly": {
         "label": "Gemini Argon Weekly (Legacy)",
@@ -44,7 +47,10 @@ POOL_META = {
         "subscription": "Google AI Pro ($19.99/mo)",
         "subscription_price_usd": 19.99,
         "provider": "Google Antigravity (3P)",
-        "description": "Separate weekly bonus pool for Anthropic Claude Sonnet 5.5 and Opus 5.5 (~$20/mo implied API value).",
+        "description": (
+            "Separate weekly bonus pool for Anthropic Claude Sonnet 5.5 and Opus 5.5 "
+            "(~$20/mo implied API value)."
+        ),
     },
     "codex-30d": {
         "label": "Codex 30-Day (Free Tier)",
@@ -353,11 +359,24 @@ def main() -> None:
 
     projections.sort(key=lambda x: (-x["aa_intelligence"], -x["tasks_per_month_primary"]))
 
+    aa_models_cache = ROOT / "data" / "cache" / "aa_models_latest.json"
+    aa_tokens_cache = ROOT / "data" / "cache" / "aa_token_usage.json"
+    aa_snapshot = "2026-12-18T19:57:54.695342+00:00"
+    aa_token_snapshot = "2026-12-18T19:57:55.255252+00:00"
+    if aa_models_cache.exists():
+        aa_snapshot = json.loads(aa_models_cache.read_text(encoding="utf-8")).get(
+            "fetched_at", aa_snapshot
+        )
+    if aa_tokens_cache.exists():
+        aa_token_snapshot = json.loads(aa_tokens_cache.read_text(encoding="utf-8")).get(
+            "fetched_at", aa_token_snapshot
+        )
+
     payload = {
         "meta": {
-            "generated_at": datetime.now(timezone.utc).isoformat(),
-            "aa_snapshot": "2026-11-19T11:00:37+00:00",
-            "aa_token_snapshot": "2026-12-13T17:26:30+00:00",
+            "generated_at": datetime.now(UTC).isoformat(),
+            "aa_snapshot": aa_snapshot,
+            "aa_token_snapshot": aa_token_snapshot,
             "aa_index_version": "Artificial Analysis Intelligence Index v5",
             "weeks_per_month": 4.33,
             "google_ai_pro_monthly_usd": 19.99,
@@ -372,7 +391,9 @@ def main() -> None:
 
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {OUT_PATH} ({len(measured_clean)} measured cycles, {len(projections)} projections)")
+    print(
+        f"Wrote {OUT_PATH} ({len(measured_clean)} measured cycles, {len(projections)} projections)"
+    )
 
 
 if __name__ == "__main__":

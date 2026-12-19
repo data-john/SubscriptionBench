@@ -3,10 +3,23 @@
 
   const FRIENDLY_POOL = {
     "gemini-weekly": "Google AI Pro (Gemini)",
-    "gemini-argon-wtu-weekly": "Google AI Pro (Argon Pool)",
+    "gemini-argon-wtu-weekly": "Google AI Pro (Argon · Legacy)",
     "3p-weekly": "Google AI Pro (Claude Bonus)",
     "codex-30d": "Codex Free",
   };
+
+  // Legacy / retired Antigravity models (kept only for historical comparisons & raw run log)
+  const LEGACY_FAMILY_KEYS = new Set([
+    "gemini-3.8-flash@gemini-weekly",
+    "gemini-4-argon@gemini-argon-wtu-weekly",
+  ]);
+
+  function isLegacyModel(r) {
+    if (r.era === "nov7") return true;
+    if (r.family_key && LEGACY_FAMILY_KEYS.has(r.family_key)) return true;
+    const id = (r.model_id || r.id || "").toLowerCase();
+    return id.includes("3.8-flash") || id.includes("argon");
+  }
 
   const EFFORT_LABEL = {
     "non-reasoning": "Non-reasoning",
@@ -17,20 +30,25 @@
     max: "Max",
   };
 
-  // Curated default set for the clean "Key Models" bar chart view
+  // Curated default set for the clean "Key Models" bar chart view (Dec 2026)
   const KEY_MODEL_IDS = new Set([
-    "gemini-4-hydrogen@gemini-weekly:low",
+    "gemini-helium@gemini-weekly:low",
+    "gemini-helium@gemini-weekly:medium",
+    "gemini-helium@gemini-weekly:high",
     "gemini-4-neon@gemini-weekly:low",
-    "gemini-4-hydrogen@gemini-weekly:medium",
     "gemini-4-neon@gemini-weekly:medium",
     "gemini-4-neon@gemini-weekly:high",
     "gemini-4-neon@gemini-weekly:xhigh",
-    "gemini-3.8-flash@gemini-weekly:medium",
-    "gemini-4-argon@gemini-argon-wtu-weekly:high",
+    "gemini-pro-orchestrator-neon@gemini-weekly:medium",
+    "gemini-4-hydrogen@gemini-weekly:low",
+    "gemini-4-hydrogen@gemini-weekly:medium",
+    "gemini-4-carbon@gemini-weekly:medium",
     "claude-sonnet-5-5@3p-weekly:medium",
     "claude-opus-5-5@3p-weekly:medium",
     "gpt-6-luna@codex-30d:high",
   ]);
+
+  let barRenderRev = 0;
 
   const state = {
     data: null,
@@ -43,7 +61,8 @@
     showCurves: true,
     showCI: false,
     barMetric: "tasks", // "tasks" | "api"
-    barFilter: "defaults", // "defaults" | "current" | "all"
+    barFilter: "defaults", // "defaults" | "all"
+    momMetric: "tasks", // "tasks" | "api"
     tableView: "projections", // "projections" | "measured"
     tableSearch: "",
     tableSort: { key: "aa_intelligence", dir: "desc" },
@@ -67,6 +86,14 @@
     const clean = (r.aa_name || r.config_label).replace(", Default Fallback", "");
     const suffix = r.weekly_bucket === "codex-30d" ? " · Codex Free" : "";
     return `${clean}${suffix}`;
+  }
+
+  function friendlyProjectionLabel(r) {
+    const planTag = r.weekly_bucket === "codex-30d" ? " · Free" : "";
+    if (r.family_key === "gemini-pro-orchestrator-neon@gemini-weekly") {
+      return `${r.family_label}${planTag}`;
+    }
+    return `${r.family_label} (${friendlyEffort(r.effort)})${planTag}`;
   }
 
   function applyConfigLinks() {
@@ -205,8 +232,8 @@
         return state.includeCodexFree && state.era !== "nov7";
       }
       // Nov 7 baseline only had Flash and Argon; Today shows current Antigravity models only
-      if (state.era === "nov7" && p.era !== "nov7") return false;
-      if (state.era === "current" && p.era === "nov7") return false;
+      if (state.era === "nov7" && !isLegacyModel(p)) return false;
+      if (state.era === "current" && isLegacyModel(p)) return false;
       if (
         state.scope === "gemini" &&
         p.weekly_bucket !== "gemini-weekly" &&
@@ -360,16 +387,18 @@
         const shortFam = p.family_label
           .replace("Gemini 4 ", "")
           .replace("Gemini 3.8 ", "")
+          .replace("Gemini ", "")
           .replace("Claude ", "");
+        const isHeliumLow = p.id === "gemini-helium@gemini-weekly:low";
         annotations.push({
           x: state.xScale === "log" ? Math.log10(tasksValue(p)) : tasksValue(p),
           y: p.aa_intelligence,
           text: `${shortFam} ${friendlyEffort(p.effort)}`,
           showarrow: false,
-          xanchor: "left",
+          xanchor: isHeliumLow ? "right" : "left",
           yanchor: "bottom",
-          xshift: 7,
-          yshift: 4,
+          xshift: isHeliumLow ? -8 : 7,
+          yshift: isHeliumLow ? 8 : 4,
           font: { size: 11, color: colors.text, family: "Inter, sans-serif" },
           bgcolor: colors.surface,
           opacity: 0.9,
@@ -435,16 +464,47 @@
     const titleEl = document.getElementById("bar-title");
     const descEl = document.getElementById("bar-desc");
     const filterEl = document.getElementById("bar-filter-toggle");
+    const footnoteEl = document.getElementById("bar-footnote-text");
     const chartEl = document.getElementById("bar-chart");
+    const isApi = state.barMetric === "api";
 
-    if (state.barMetric === "tasks") {
+    if (filterEl) {
+      filterEl.classList.toggle("is-disabled", isApi);
+      filterEl.setAttribute("aria-disabled", isApi ? "true" : "false");
+      filterEl.title = isApi
+        ? "Equivalent API value is shared across effort levels for each model family"
+        : "";
+      filterEl.querySelectorAll("button").forEach((btn) => {
+        btn.disabled = isApi;
+      });
+    }
+
+    const currentRows = state.data.projections.filter(
+      (r) =>
+        !isLegacyModel(r) &&
+        (state.includeCodexFree || r.weekly_bucket !== "codex-30d")
+    );
+
+    let rows = [];
+    let labels = [];
+    let values = [];
+    let barTexts = [];
+    let hoverTemplates = [];
+    let xAxisTitle = "";
+    let shapes = [];
+    let annotations = [];
+
+    if (!isApi) {
       titleEl.textContent = "Monthly Task Capacity by Model";
       descEl.textContent =
         "Estimated coding tasks you can complete per month from each model's included subscription quota (at full weekly usage).";
-      filterEl.style.display = "inline-flex";
+      if (footnoteEl) {
+        footnoteEl.textContent =
+          "Tasks are standardized to Artificial Analysis v5 difficulty using latest Dec 2026 measurements. Separate Claude bonus quota (~$20/mo API value) is included in Google AI Pro alongside the main Gemini quota.";
+      }
 
-      let rows = state.data.projections.filter(
-        (r) => state.includeCodexFree || r.weekly_bucket !== "codex-30d"
+      rows = currentRows.filter(
+        (r) => r.tasks_per_month_primary != null && r.tasks_per_month_primary > 0
       );
       if (state.barFilter === "defaults") {
         rows = rows.filter((r) => KEY_MODEL_IDS.has(r.id));
@@ -452,185 +512,180 @@
 
       rows.sort((a, b) => a.tasks_per_month_primary - b.tasks_per_month_primary);
 
-      const height = Math.max(380, rows.length * 36 + 90);
-      chartEl.style.minHeight = `${height}px`;
-
-      const labels = rows.map((r) => {
-        const planTag = r.weekly_bucket === "codex-30d" ? " · Free" : "";
-        return `${r.family_label} (${friendlyEffort(r.effort)})${planTag}`;
+      labels = rows.map(friendlyProjectionLabel);
+      values = rows.map((r) => r.tasks_per_month_primary);
+      barTexts = rows.map(
+        (r) =>
+          `~${fmtInt(r.tasks_per_month_primary)} tasks  (Intel ${fmtNum(r.aa_intelligence, 1)})`
+      );
+      hoverTemplates = rows.map((r) => {
+        const apiVal = r.implied_pool_usd_per_month;
+        const apiStr =
+          apiVal != null ? fmtUsd(apiVal, apiVal < 10 ? 2 : 0) + "/mo" : "—";
+        const sourceTag = r.measured
+          ? `Measured (${r.source_date})`
+          : `Effort-scaled (${r.source_date})`;
+        return (
+          `<b>${friendlyProjectionLabel(r)}</b><br>` +
+          `${friendlyPool(r.weekly_bucket)} · ${sourceTag}<br>` +
+          `Capacity: <b>~${fmtInt(r.tasks_per_month_primary)} tasks/mo</b>  ·  Intelligence: <b>${fmtNum(r.aa_intelligence, 1)}</b><br>` +
+          `API-equivalent pool: <b>~${apiStr}</b><extra></extra>`
+        );
       });
-      const values = rows.map((r) => r.tasks_per_month_primary);
-
-      const trace = {
-        type: "bar",
-        orientation: "h",
-        y: labels,
-        x: values,
-        marker: {
-          color: rows.map((r) => r.color),
-          opacity: 0.92,
-        },
-        text: rows.map(
-          (r) => `~${fmtInt(r.tasks_per_month_primary)} tasks  (Intel ${fmtNum(r.aa_intelligence, 1)})`
-        ),
-        textposition: "outside",
-        cliponaxis: false,
-        hovertemplate: rows.map(
-          (r) =>
-            `<b>${r.family_label} (${friendlyEffort(r.effort)})</b><br>` +
-            `${friendlyPool(r.weekly_bucket)}<br>` +
-            `Capacity: <b>~${fmtInt(r.tasks_per_month_primary)} tasks/mo</b>  ·  Intelligence: <b>${fmtNum(r.aa_intelligence, 1)}</b><br>` +
-            `API-equivalent pool: <b>~${fmtUsd(r.implied_pool_usd_per_month, r.implied_pool_usd_per_month < 10 ? 2 : 0)}/mo</b><extra></extra>`
-        ),
-      };
-
-      const maxX = Math.max(...values, 10);
-      const layout = {
-        height,
-        paper_bgcolor: colors.paper,
-        plot_bgcolor: colors.plot,
-        font: { color: colors.text, family: "Inter, sans-serif", size: 12 },
-        margin: { t: 16, r: 165, b: 48, l: 225 },
-        hoverlabel: {
-          bgcolor: colors.surface,
-          bordercolor: colors.grid,
-          font: { color: colors.text, family: "Inter, sans-serif", size: 12.5 },
-        },
-        xaxis: {
-          title: { text: "Estimated Tasks per Month", standoff: 10 },
-          gridcolor: colors.grid,
-          zerolinecolor: colors.grid,
-          tickfont: { color: colors.muted },
-          range: [0, maxX * 1.24],
-        },
-        yaxis: {
-          automargin: true,
-          tickfont: { size: 12, color: colors.text },
-        },
-      };
-
-      Plotly.react("bar-chart", [trace], layout, {
-        responsive: true,
-        displaylogo: false,
-        modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"],
-      });
+      xAxisTitle = "Estimated Tasks per Month";
     } else {
-      // Equivalent Monthly API Value ($/mo) across directly measured models
       titleEl.textContent = "Equivalent Monthly API Value by Model";
       descEl.textContent =
-        "What the same monthly quota would cost if billed at standard API rates—compared against the $19.99/mo Google AI Pro price.";
-      filterEl.style.display = "none";
-
-      // Deduplicate by keeping latest cycle per model_id (e.g. Cycle 12 Hydrogen over Cycle 5)
-      const latestByModel = new Map();
-      for (const r of state.data.measured_cycles) {
-        if (!state.includeCodexFree && r.weekly_bucket === "codex-30d") continue;
-        const key = `${r.model_id}:${r.effort}:${r.weekly_bucket}`;
-        const prev = latestByModel.get(key);
-        if (!prev || r.cycle_id > prev.cycle_id) latestByModel.set(key, r);
+        "What each current model family's included monthly quota would cost at standard API rates—compared against the $19.99/mo Google AI Pro price.";
+      if (footnoteEl) {
+        footnoteEl.textContent =
+          "Equivalent API value reflects each model family's latest Dec 2026 quota pool value (shared across effort levels). Dashed line marks the $19.99/mo Google AI Pro subscription price.";
       }
-      const rows = [...latestByModel.values()].sort(
-        (a, b) => a.implied_pool_usd_per_month - b.implied_pool_usd_per_month
-      );
 
-      const height = Math.max(400, rows.length * 38 + 90);
-      chartEl.style.minHeight = `${height}px`;
+      // One bar per current model family using the latest projection anchor
+      const byFamily = new Map();
+      for (const r of currentRows) {
+        if (r.implied_pool_usd_per_month == null) continue;
+        const prev = byFamily.get(r.family_key);
+        const rank = (x) =>
+          (x.measured ? 4 : 0) +
+          (x.effort === "medium" ? 2 : x.effort === "high" ? 1 : 0);
+        if (!prev || rank(r) > rank(prev)) {
+          byFamily.set(r.family_key, r);
+        }
+      }
 
-      const famColorFor = (r) => {
-        const id = r.model_id || "";
-        if (id.includes("neon")) return "#2563eb";
-        if (id.includes("hydrogen")) return "#0891b2";
-        if (id.includes("argon")) return "#7c3aed";
-        if (id.includes("3.8-flash")) return "#64748b";
-        if (id.includes("opus")) return "#d97706";
-        if (id.includes("sonnet")) return "#ea580c";
-        return "#16a34a";
-      };
-
-      const labels = rows.map(friendlyMeasuredName);
-      const values = rows.map((r) => r.implied_pool_usd_per_month);
-
-      const trace = {
-        type: "bar",
-        orientation: "h",
-        y: labels,
-        x: values,
-        marker: {
-          color: rows.map(famColorFor),
-          opacity: 0.92,
-        },
-        text: rows.map((r) => {
-          const v = r.implied_pool_usd_per_month;
-          const mult = r.api_multiplier ? `  (${r.api_multiplier.toFixed(1)}× Pro)` : "";
-          return `${fmtUsd(v, v < 10 ? 2 : 0)}/mo${mult}`;
-        }),
-        textposition: "outside",
-        cliponaxis: false,
-        hovertemplate: rows.map((r) => {
-          const v = r.implied_pool_usd_per_month;
-          const d = v < 10 ? 2 : 0;
-          return (
-            `<b>${friendlyMeasuredName(r)}</b><br>` +
-            `${friendlyPool(r.weekly_bucket)}<br>` +
-            `Equivalent API Value: <b>${fmtUsd(v, d)}/mo</b><br>` +
-            `Capacity: <b>~${fmtInt(r.tasks_per_month_attempted)} tasks/mo</b>  ·  Intelligence: <b>${fmtNum(r.aa_intelligence, 1)}</b><extra></extra>`
-          );
-        }),
-      };
-
-      const maxX = Math.max(...values, 50);
-      const layout = {
-        height,
-        paper_bgcolor: colors.paper,
-        plot_bgcolor: colors.plot,
-        font: { color: colors.text, family: "Inter, sans-serif", size: 12 },
-        margin: { t: 24, r: 150, b: 48, l: 230 },
-        hoverlabel: {
-          bgcolor: colors.surface,
-          bordercolor: colors.grid,
-          font: { color: colors.text, family: "Inter, sans-serif", size: 12.5 },
-        },
-        xaxis: {
-          title: { text: "Equivalent Monthly API Value (USD / month)", standoff: 10 },
-          gridcolor: colors.grid,
-          zerolinecolor: colors.grid,
-          tickfont: { color: colors.muted },
-          range: [0, maxX * 1.24],
-        },
-        yaxis: {
-          automargin: true,
-          tickfont: { size: 12, color: colors.text },
-        },
-        shapes: [
-          {
-            type: "line",
-            x0: CFG.subscriptionPriceUsd,
-            x1: CFG.subscriptionPriceUsd,
-            y0: -0.5,
-            y1: labels.length - 0.5,
-            line: { color: colors.refLine, width: 1.6, dash: "dash" },
-          },
-        ],
-        annotations: [
-          {
-            x: CFG.subscriptionPriceUsd,
-            y: labels.length - 0.5,
-            text: `$${CFG.subscriptionPriceUsd} Pro Price`,
-            showarrow: false,
-            xanchor: "left",
-            yanchor: "bottom",
-            xshift: 5,
-            font: { size: 11, color: colors.refLine },
-          },
-        ],
-      };
-
-      Plotly.react("bar-chart", [trace], layout, {
-        responsive: true,
-        displaylogo: false,
-        modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"],
+      rows = [...byFamily.values()].sort((a, b) => {
+        const dv = a.implied_pool_usd_per_month - b.implied_pool_usd_per_month;
+        if (Math.abs(dv) > 0.01) return dv;
+        return (a.aa_intelligence ?? 0) - (b.aa_intelligence ?? 0);
       });
+
+      labels = rows.map((r) => {
+        const planTag = r.weekly_bucket === "codex-30d" ? " · Free" : "";
+        const estTag = !r.measured ? " (Dec Est.)" : "";
+        return `${r.family_label}${estTag}${planTag}`;
+      });
+      values = rows.map((r) => r.implied_pool_usd_per_month);
+      barTexts = rows.map((r) => {
+        const v = r.implied_pool_usd_per_month;
+        const mult = r.api_multiplier ? `  (${r.api_multiplier.toFixed(1)}× Pro)` : "";
+        return `${fmtUsd(v, v < 10 ? 2 : 0)}/mo${mult}`;
+      });
+      hoverTemplates = rows.map((r) => {
+        const v = r.implied_pool_usd_per_month;
+        const d = v < 10 ? 2 : 0;
+        const sourceNote = r.measured
+          ? `Measured Cycle ${r.source_cycle_id} (${r.source_date}, ${friendlyEffort(r.effort)})`
+          : `Dec 2026 Gemini pool estimate (${r.source_date})`;
+        return (
+          `<b>${r.family_label}</b><br>` +
+          `${friendlyPool(r.weekly_bucket)} · ${sourceNote}<br>` +
+          `Equivalent API Value: <b>${fmtUsd(v, d)}/mo</b>` +
+          (r.api_multiplier ? ` (<b>${r.api_multiplier.toFixed(1)}×</b> Pro)` : "") +
+          `<br>Anchor (${friendlyEffort(r.effort)}): <b>~${fmtInt(r.tasks_per_month_primary)} tasks/mo</b>  ·  Intelligence: <b>${fmtNum(r.aa_intelligence, 1)}</b><extra></extra>`
+        );
+      });
+      xAxisTitle = "Equivalent Monthly API Value (USD / month)";
+
+      shapes = [
+        {
+          type: "line",
+          layer: "below",
+          x0: CFG.subscriptionPriceUsd,
+          x1: CFG.subscriptionPriceUsd,
+          y0: -0.5,
+          y1: Math.max(labels.length - 0.5, 0.5),
+          line: { color: colors.refLine, width: 1.6, dash: "dash" },
+        },
+      ];
+      annotations = [
+        {
+          x: CFG.subscriptionPriceUsd,
+          y: Math.max(labels.length - 0.5, 0.5),
+          text: `$${CFG.subscriptionPriceUsd} Pro Price`,
+          showarrow: false,
+          xanchor: "left",
+          yanchor: "bottom",
+          xshift: 5,
+          yshift: 2,
+          font: { size: 11, color: colors.refLine, family: "Inter, sans-serif" },
+        },
+      ];
     }
+
+    const isNarrow = chartEl.clientWidth > 0 && chartEl.clientWidth < 680;
+    const rowStep = isApi ? 40 : 34;
+    const height = Math.max(360, rows.length * rowStep + 96);
+    chartEl.style.minHeight = `${height}px`;
+    chartEl.style.height = `${height}px`;
+
+    const displayBarTexts = isNarrow
+      ? isApi
+        ? rows.map((r) => {
+            const v = r.implied_pool_usd_per_month;
+            return `${fmtUsd(v, v < 10 ? 2 : 0)}/mo`;
+          })
+        : rows.map((r) => `~${fmtInt(r.tasks_per_month_primary)}`)
+      : barTexts;
+
+    const trace = {
+      type: "bar",
+      orientation: "h",
+      y: labels,
+      x: values,
+      marker: {
+        color: rows.map((r) => r.color),
+        opacity: 0.92,
+      },
+      text: displayBarTexts,
+      textposition: "outside",
+      cliponaxis: false,
+      hovertemplate: hoverTemplates,
+    };
+
+    const maxX = Math.max(...values, isApi ? 50 : 10);
+    const layout = {
+      datarevision: ++barRenderRev,
+      height,
+      paper_bgcolor: colors.paper,
+      plot_bgcolor: colors.plot,
+      font: { color: colors.text, family: "Inter, sans-serif", size: isNarrow ? 11 : 12 },
+      margin: isNarrow
+        ? { t: isApi ? 32 : 16, r: 68, b: 48, l: 150 }
+        : { t: isApi ? 32 : 18, r: isApi ? 155 : 175, b: 48, l: 225 },
+      hoverlabel: {
+        bgcolor: colors.surface,
+        bordercolor: colors.grid,
+        font: { color: colors.text, family: "Inter, sans-serif", size: 12.5 },
+      },
+      xaxis: {
+        title: { text: xAxisTitle, standoff: 10 },
+        gridcolor: colors.grid,
+        zerolinecolor: colors.grid,
+        tickfont: { color: colors.muted },
+        tickprefix: isApi ? "$" : "",
+        tickangle: 0,
+        nticks: isNarrow ? 4 : undefined,
+        autorange: false,
+        range: [0, maxX * (isNarrow ? 1.32 : 1.28)],
+      },
+      yaxis: {
+        type: "category",
+        categoryorder: "array",
+        categoryarray: labels,
+        automargin: true,
+        tickfont: { size: isNarrow ? 11 : 12, color: colors.text },
+      },
+      shapes,
+      annotations,
+    };
+
+    Plotly.react("bar-chart", [trace], layout, {
+      responsive: true,
+      displaylogo: false,
+      modeBarButtonsToRemove: ["lasso2d", "select2d", "autoScale2d"],
+    });
   }
 
   // Interactive Monthly Quota Planner
@@ -639,19 +694,26 @@
     for (const p of state.data.projections) byId[p.id] = p;
 
     const slots = [
-      { key: "neon-med", slider: "sl-neon-med", val: "val-neon-med", proj: byId["gemini-4-neon@gemini-weekly:medium"] },
-      { key: "neon-low", slider: "sl-neon-low", val: "val-neon-low", proj: byId["gemini-4-neon@gemini-weekly:low"] },
-      { key: "neon-high", slider: "sl-neon-high", val: "val-neon-high", proj: byId["gemini-4-neon@gemini-weekly:high"] },
-      { key: "hydro-med", slider: "sl-hydro-med", val: "val-hydro-med", proj: byId["gemini-4-hydrogen@gemini-weekly:medium"] },
-      { key: "hydro-low", slider: "sl-hydro-low", val: "val-hydro-low", proj: byId["gemini-4-hydrogen@gemini-weekly:low"] },
+      { key: "neon-xhigh", slider: "sl-neon-xhigh", val: "val-neon-xhigh", intelEl: "intel-neon-xhigh", proj: byId["gemini-4-neon@gemini-weekly:xhigh"] },
+      { key: "neon-high", slider: "sl-neon-high", val: "val-neon-high", intelEl: "intel-neon-high", proj: byId["gemini-4-neon@gemini-weekly:high"] },
+      { key: "neon-med", slider: "sl-neon-med", val: "val-neon-med", intelEl: "intel-neon-med", proj: byId["gemini-4-neon@gemini-weekly:medium"] },
+      { key: "helium-med", slider: "sl-helium-med", val: "val-helium-med", intelEl: "intel-helium-med", proj: byId["gemini-helium@gemini-weekly:medium"] },
+      { key: "helium-low", slider: "sl-helium-low", val: "val-helium-low", intelEl: "intel-helium-low", proj: byId["gemini-helium@gemini-weekly:low"] },
     ];
     const opusMed = byId["claude-opus-5-5@3p-weekly:medium"];
 
+    slots.forEach((s) => {
+      const el = document.getElementById(s.intelEl);
+      if (el && s.proj) {
+        el.textContent = `${fmtNum(s.proj.aa_intelligence, 1)} intel`;
+      }
+    });
+
     const presets = {
-      "neon-balanced": { util: 75, "neon-med": 50, "neon-low": 30, "neon-high": 20, "hydro-med": 0, "hydro-low": 0 },
-      "neon-frontier": { util: 75, "neon-med": 30, "neon-low": 0, "neon-high": 70, "hydro-med": 0, "hydro-low": 0 },
-      "high-volume": { util: 75, "neon-med": 15, "neon-low": 55, "neon-high": 0, "hydro-med": 0, "hydro-low": 30 },
-      "hydrogen-only": { util: 75, "neon-med": 0, "neon-low": 0, "neon-high": 0, "hydro-med": 70, "hydro-low": 30 },
+      "helium-neon": { util: 75, "neon-xhigh": 0, "neon-high": 20, "neon-med": 45, "helium-med": 25, "helium-low": 10 },
+      "neon-frontier": { util: 75, "neon-xhigh": 50, "neon-high": 35, "neon-med": 15, "helium-med": 0, "helium-low": 0 },
+      "high-volume": { util: 75, "neon-xhigh": 0, "neon-high": 0, "neon-med": 15, "helium-med": 45, "helium-low": 40 },
+      "neon-only": { util: 75, "neon-xhigh": 10, "neon-high": 30, "neon-med": 60, "helium-med": 0, "helium-low": 0 },
     };
 
     const utilSlider = document.getElementById("sl-util");
@@ -814,17 +876,22 @@
       },
     ];
 
+    const maxY = Math.max(...novVals, ...decVals, 10);
+    el.style.minHeight = "360px";
+    el.style.height = "360px";
+
     const layout = {
       barmode: "group",
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(0,0,0,0)",
       font: { family: "Inter, system-ui, sans-serif", color: c.text, size: 12 },
-      margin: { l: 64, r: 24, t: 32, b: 56 },
+      margin: { l: 64, r: 24, t: 36, b: 56 },
       yaxis: {
         title: { text: isApi ? "Implied Monthly API Value ($/mo)" : "Projected AA Tasks / Month", standoff: 10 },
         gridcolor: c.grid,
         zerolinecolor: c.grid,
-        rangemode: "tozero",
+        tickprefix: isApi ? "$" : "",
+        range: [0, maxY * 1.18],
       },
       xaxis: { tickfont: { size: 12 } },
       legend: { orientation: "h", y: 1.12, x: 0 },
@@ -948,19 +1015,37 @@
         .join("");
     } else {
       tbody.innerHTML = rows
-        .map(
-          (r) =>
+        .map((r) => {
+          const apiCell =
+            r.implied_pool_usd_per_month != null
+              ? `<strong>${fmtUsd(r.implied_pool_usd_per_month, r.implied_pool_usd_per_month < 10 ? 2 : 0)}</strong>` +
+                (r.implied_pool_ci_low != null && r.implied_pool_ci_high != null
+                  ? ` <span style="opacity:0.7">(${fmtUsd(r.implied_pool_ci_low, r.implied_pool_ci_low < 10 ? 2 : 0)}–${fmtUsd(r.implied_pool_ci_high, r.implied_pool_ci_high < 10 ? 2 : 0)})</span>`
+                  : "")
+              : "—";
+          const tasksCell =
+            r.tasks_per_month_attempted != null
+              ? `<strong>${fmtInt(r.tasks_per_month_attempted)}</strong>` +
+                (r.tasks_mo_ci_low != null && r.tasks_mo_ci_high != null
+                  ? ` <span style="opacity:0.7">(${fmtInt(r.tasks_mo_ci_low)}–${fmtInt(r.tasks_mo_ci_high)})</span>`
+                  : "")
+              : "—";
+          const legacyBadge = isLegacyModel(r)
+            ? ' <span class="badge badge-scaled">Legacy</span>'
+            : "";
+          return (
             `<tr>` +
             `<td class="mono">${r.date}</td>` +
-            `<td><strong>${friendlyMeasuredName(r)}</strong></td>` +
+            `<td><strong>${friendlyMeasuredName(r)}</strong>${legacyBadge}</td>` +
             `<td>${friendlyPool(r.weekly_bucket)}</td>` +
             `<td class="num-col"><strong>${fmtNum(r.aa_intelligence, 1)}</strong></td>` +
             `<td class="num-col">${r.resolved_valid}/${r.attempted_valid}</td>` +
             `<td class="num-col">${fmtUsd(r.api_cost_usd, 3)}</td>` +
-            `<td class="num-col"><strong>${fmtUsd(r.implied_pool_usd_per_month, r.implied_pool_usd_per_month < 10 ? 2 : 0)}</strong> <span style="opacity:0.7">(${fmtUsd(r.implied_pool_ci_low, r.implied_pool_ci_low < 10 ? 2 : 0)}–${fmtUsd(r.implied_pool_ci_high, r.implied_pool_ci_high < 10 ? 2 : 0)})</span></td>` +
-            `<td class="num-col"><strong>${fmtInt(r.tasks_per_month_attempted)}</strong> <span style="opacity:0.7">(${fmtInt(r.tasks_mo_ci_low)}–${fmtInt(r.tasks_mo_ci_high)})</span></td>` +
+            `<td class="num-col">${apiCell}</td>` +
+            `<td class="num-col">${tasksCell}</td>` +
             `</tr>`
-        )
+          );
+        })
         .join("");
     }
   }
@@ -1075,6 +1160,15 @@
     document.getElementById("theme-toggle").addEventListener("click", () => {
       applyTheme(state.theme === "dark" ? "light" : "dark");
     });
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      if (!state.data) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        renderBarChart();
+      }, 150);
+    });
   }
 
   async function init() {
@@ -1089,7 +1183,19 @@
     state.data = await resp.json();
 
     const snapDate = state.data.meta.aa_snapshot.slice(0, 10);
-    document.getElementById("footer-date").textContent = snapDate;
+    const footerDateEl = document.getElementById("footer-date");
+    if (footerDateEl) footerDateEl.textContent = snapDate;
+
+    const projCount = state.data.projections.length;
+    const measCount = state.data.measured_cycles.length;
+    const drawerSubEl = document.getElementById("table-drawer-sub");
+    if (drawerSubEl) {
+      drawerSubEl.textContent = `Inspect all ${projCount} model/effort projections, ${measCount} empirical runs, confidence intervals, and download CSV`;
+    }
+    const btnProj = document.querySelector('#table-view-toggle button[data-value="projections"]');
+    if (btnProj) btnProj.textContent = `All Models & Efforts (${projCount})`;
+    const btnMeas = document.querySelector('#table-view-toggle button[data-value="measured"]');
+    if (btnMeas) btnMeas.textContent = `Directly Measured Runs (${measCount})`;
 
     renderParetoChart();
     renderBarChart();

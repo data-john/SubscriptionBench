@@ -344,6 +344,15 @@ a:hover {
   font-weight: 600;
 }
 
+.segmented.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.segmented.is-disabled button {
+  cursor: not-allowed;
+}
+
 /* Inline Advanced Options Disclosure */
 .advanced-disclosure {
   margin-top: 10px;
