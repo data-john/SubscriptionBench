@@ -9,7 +9,6 @@ Outputs:
 from __future__ import annotations
 
 import json
-import math
 from collections import defaultdict
 from pathlib import Path
 
@@ -35,7 +34,7 @@ EFFORT_SHORT = {
 
 
 def compute_pareto(points: list[dict]) -> list[dict]:
-    """Upper-right convex hull in log-X space (matches site/app.js)."""
+    """Standard single-model Pareto frontier (matches site/app.js & Artificial Analysis)."""
     valid = [
         p
         for p in points
@@ -55,20 +54,7 @@ def compute_pareto(points: list[dict]) -> list[dict]:
             max_y = p["aa_intelligence"]
 
     non_dominated.sort(key=lambda p: p["tasks_per_month_primary"])
-    hull: list[dict] = []
-    for p in non_dominated:
-        x = math.log(p["tasks_per_month_primary"])
-        y = p["aa_intelligence"]
-        while len(hull) >= 2:
-            a, b = hull[-2], hull[-1]
-            x1, y1 = math.log(a["tasks_per_month_primary"]), a["aa_intelligence"]
-            x2, y2 = math.log(b["tasks_per_month_primary"]), b["aa_intelligence"]
-            if (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= -1e-9:
-                hull.pop()
-            else:
-                break
-        hull.append(p)
-    return hull
+    return non_dominated
 
 
 def render_chart(data: dict, out_path: Path, dpi: int) -> None:

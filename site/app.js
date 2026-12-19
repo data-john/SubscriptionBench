@@ -152,6 +152,8 @@
       if (Math.abs(dx) > 1e-9) return dx;
       return b.aa_intelligence - a.aa_intelligence;
     });
+    // Standard single-model Pareto frontier (matching Artificial Analysis):
+    // every model where no single other model has both higher intelligence and more tasks/mo.
     const nonDominated = [];
     let maxY = -Infinity;
     for (const p of sorted) {
@@ -160,30 +162,7 @@
         maxY = p.aa_intelligence;
       }
     }
-    // Sort ascending by tasks/mo and take the upper-right convex hull in quota-cost
-    // space (-1 / tasks_per_month, intelligence). A point below this hull is strictly
-    // dominated by splitting your monthly quota between two neighboring models.
-    nonDominated.sort((a, b) => tasksValue(a, metric) - tasksValue(b, metric));
-    const hull = [];
-    for (const p of nonDominated) {
-      const x = -1 / tasksValue(p, metric);
-      const y = p.aa_intelligence;
-      while (hull.length >= 2) {
-        const a = hull[hull.length - 2];
-        const b = hull[hull.length - 1];
-        const x1 = -1 / tasksValue(a, metric);
-        const y1 = a.aa_intelligence;
-        const x2 = -1 / tasksValue(b, metric);
-        const y2 = b.aa_intelligence;
-        if ((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1) >= -1e-12) {
-          hull.pop();
-        } else {
-          break;
-        }
-      }
-      hull.push(p);
-    }
-    return hull;
+    return nonDominated.sort((a, b) => tasksValue(a, metric) - tasksValue(b, metric));
   }
 
   function fmtNum(v, decimals = 1) {
@@ -383,22 +362,38 @@
         hoverinfo: "skip",
       });
 
+      const labelOffsets = {
+        "gemini-4-neon@gemini-weekly:xhigh": { xanchor: "right", yanchor: "bottom", xshift: -8, yshift: 5 },
+        "gemini-4-neon@gemini-weekly:high": { xanchor: "left", yanchor: "bottom", xshift: 8, yshift: 5 },
+        "gemini-helium@gemini-weekly:xhigh": { xanchor: "left", yanchor: "bottom", xshift: 9, yshift: 2 },
+        "gemini-4-neon@gemini-weekly:medium": { xanchor: "left", yanchor: "bottom", xshift: 8, yshift: 5 },
+        "gemini-helium@gemini-weekly:medium": { xanchor: "left", yanchor: "bottom", xshift: 8, yshift: 6 },
+        "gemini-4-neon@gemini-weekly:low": { xanchor: "right", yanchor: "middle", xshift: -10, yshift: 0 },
+        "gemini-4-hydrogen@gemini-weekly:medium": { xanchor: "right", yanchor: "top", xshift: -8, yshift: -5 },
+        "gemini-helium@gemini-weekly:low": { xanchor: "right", yanchor: "top", xshift: 2, yshift: -10 },
+      };
+
       for (const p of currentFrontier) {
         const shortFam = p.family_label
           .replace("Gemini 4 ", "")
           .replace("Gemini 3.8 ", "")
           .replace("Gemini ", "")
           .replace("Claude ", "");
-        const isHeliumLow = p.id === "gemini-helium@gemini-weekly:low";
+        const pos = labelOffsets[p.id] || {
+          xanchor: "left",
+          yanchor: "bottom",
+          xshift: 7,
+          yshift: 4,
+        };
         annotations.push({
           x: state.xScale === "log" ? Math.log10(tasksValue(p)) : tasksValue(p),
           y: p.aa_intelligence,
           text: `${shortFam} ${friendlyEffort(p.effort)}`,
           showarrow: false,
-          xanchor: isHeliumLow ? "right" : "left",
-          yanchor: "bottom",
-          xshift: isHeliumLow ? -8 : 7,
-          yshift: isHeliumLow ? 8 : 4,
+          xanchor: pos.xanchor,
+          yanchor: pos.yanchor,
+          xshift: pos.xshift,
+          yshift: pos.yshift,
           font: { size: 11, color: colors.text, family: "Inter, sans-serif" },
           bgcolor: colors.surface,
           opacity: 0.9,
